@@ -15,6 +15,8 @@ Facilitar o controle de notebooks e equipamentos disponibilizados aos desenvolve
 - Spring Data JPA
 - Hibernate
 - PostgreSQL
+- Docker
+- Docker Compose
 - Maven
 - Jakarta Bean Validation
 - Springdoc OpenAPI
@@ -189,7 +191,7 @@ A API disponibiliza endpoints REST para gerenciamento de notebooks, desenvolvedo
 | Método | Endpoint | Descrição | Resposta de sucesso |
 |---|---|---|---|
 | GET | `/api/desenvolvedores` | Lista todos os desenvolvedores | `200 OK` |
-| GET | `/api/desenvolvedores/{id}` | Busca desenvolvedor pelo ID | `200 OK` |
+| GET | `/api/desenvolvedores/{id}` | Busca desenvolvedor por ID | `200 OK` |
 | POST | `/api/desenvolvedores` | Cadastra um desenvolvedor | `200 OK` |
 
 ### API de Kits
@@ -199,7 +201,7 @@ A API disponibiliza endpoints REST para gerenciamento de notebooks, desenvolvedo
 | Método | Endpoint | Descrição | Resposta de sucesso |
 |---|---|---|---|
 | GET | `/api/kits` | Lista todos os kits | `200 OK` |
-| GET | `/api/kits/{id}` | Busca kit pelo ID | `200 OK` |
+| GET | `/api/kits/{id}` | Busca kit por ID | `200 OK` |
 | POST | `/api/kits` | Cadastra um kit | `201 Created` |
 | PUT | `/api/kits/{id}` | Atualiza um kit | `200 OK` |
 
@@ -454,28 +456,130 @@ BUILD SUCCESS
 ### Pré-requisitos
 
 - JDK compatível com a versão configurada no projeto.
-- PostgreSQL para execução da aplicação.
 - Git.
+- Docker Desktop com Docker Compose, para execução do banco de dados em container.
 
-O Maven Wrapper está incluído no repositório para facilitar a execução dos comandos Maven.
+O Maven Wrapper está incluído no repositório para facilitar a execução dos comandos Maven, sem necessidade de instalar o Maven separadamente.
 
-### Configuração do banco de dados
+O PostgreSQL pode ser executado localmente ou por meio do Docker Compose. As instruções abaixo utilizam o Docker.
 
-Crie o banco de dados `devstock` no PostgreSQL e configure as variáveis de ambiente utilizadas pela aplicação:
+### Configuração do Docker
 
-- `DB_URL`: endereço de conexão com o banco.
-- `DB_USERNAME`: usuário do banco.
-- `DB_PASSWORD`: senha do banco.
+O projeto utiliza Docker Compose para disponibilizar o PostgreSQL 18 em um container.
 
-A aplicação utiliza o Hibernate para validar o mapeamento das entidades em relação à estrutura existente no banco de dados.
+O arquivo `docker-compose.yml` define o serviço do banco de dados, a porta de acesso, o volume persistente e a verificação de saúde do container.
 
-**Importante:** a configuração atual utiliza `ddl-auto=validate`. Portanto, é necessário que as tabelas e colunas esperadas já existam e sejam compatíveis com as entidades Java.
+O diretório `docker/init/` contém o script SQL responsável pela criação inicial da estrutura do banco de dados:
 
-Nunca publique senhas ou credenciais reais no repositório.
+```text
+docker/
+└── init/
+    └── 01-schema.sql
+```
+
+Para que o PostgreSQL execute automaticamente esse script na primeira inicialização de um banco vazio, o serviço `db` do `docker-compose.yml` deve possuir o seguinte mapeamento de volume:
+
+```yaml
+volumes:
+  - devstock_postgres_data_v18:/var/lib/postgresql
+  - ./docker/init:/docker-entrypoint-initdb.d:ro
+```
+
+O volume de dados mantém a persistência do banco entre reinicializações do container.
+
+**Atenção:** os scripts de `/docker-entrypoint-initdb.d` são executados somente quando o diretório de dados do PostgreSQL é inicializado pela primeira vez. Se o volume já contém um banco criado, adicionar ou alterar um script nessa pasta não executa novamente sua inicialização.
+
+### Configuração das variáveis de ambiente
+
+Na raiz do projeto, existe o arquivo `.env.example`, que serve como modelo para configurar as credenciais do PostgreSQL.
+
+Crie seu arquivo `.env` a partir do exemplo:
+
+```powershell
+Copy-Item .\.env.example .\.env
+```
+
+Abra o arquivo `.env` e configure os valores necessários, principalmente a senha do banco de dados.
+
+Exemplo de estrutura:
+
+```dotenv
+POSTGRES_DB=devstock
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=sua_senha_local
+```
+
+O arquivo `.env` contém informações locais e não deve ser versionado. O `.gitignore` está configurado para ignorá-lo e permitir o versionamento do `.env.example`.
+
+**Nunca publique senhas ou credenciais reais no repositório.**
+
+### Inicializando o PostgreSQL com Docker Compose
+
+Na pasta raiz do projeto, execute:
+
+```powershell
+docker compose config --quiet
+```
+
+Esse comando valida a configuração do Docker Compose.
+
+Em seguida, inicie o banco de dados:
+
+```powershell
+docker compose up -d db
+```
+
+Verifique o estado do container:
+
+```powershell
+docker compose ps
+```
+
+Aguarde até que o serviço apresente o estado `healthy`.
+
+Para conferir a versão do PostgreSQL:
+
+```powershell
+docker compose exec db psql -U postgres -d devstock -c "SELECT version();"
+```
+
+Para consultar as tabelas criadas:
+
+```powershell
+docker compose exec db psql -U postgres -d devstock -c "\dt"
+```
+
+A estrutura inicial do banco contempla as tabelas:
+
+- `desenvolvedor`
+- `kit`
+- `kit_item`
+- `movimentacao`
+- `notebook`
+- `onboarding`
+- `onboarding_item`
+
+### Configurando a conexão da aplicação com o PostgreSQL Docker
+
+O PostgreSQL disponibilizado pelo Docker Compose utiliza a porta `5433` no computador local, mapeada para a porta `5432` do container.
+
+No PowerShell, configure as variáveis de ambiente para a sessão atual:
+
+```powershell
+$env:DB_URL = "jdbc:postgresql://localhost:5433/devstock"
+
+$env:DB_USERNAME = (Get-Content .\.env | Where-Object { $_ -match '^POSTGRES_USER=' }) -replace '^POSTGRES_USER=', ''
+
+$env:DB_PASSWORD = (Get-Content .\.env | Where-Object { $_ -match '^POSTGRES_PASSWORD=' }) -replace '^POSTGRES_PASSWORD=', ''
+```
+
+Essas variáveis permitem que a aplicação Spring Boot se conecte ao PostgreSQL executado no container.
+
+As variáveis são configuradas apenas na sessão atual do PowerShell. Ao abrir outro terminal, será necessário configurá-las novamente.
 
 ### Executando a aplicação no Windows
 
-No terminal, acesse a pasta raiz do projeto e execute:
+Com o PostgreSQL em execução e as variáveis de ambiente configuradas, acesse a pasta raiz do projeto e execute:
 
 ```powershell
 .\mvnw.cmd clean compile
@@ -487,7 +591,33 @@ Se a compilação terminar com sucesso, inicie a aplicação:
 .\mvnw.cmd spring-boot:run
 ```
 
-A execução depende de o PostgreSQL estar acessível e de as variáveis de ambiente estarem configuradas corretamente.
+A API estará disponível em:
+
+```text
+http://localhost:8080
+```
+
+A documentação Swagger UI estará disponível em:
+
+```text
+http://localhost:8080/swagger-ui/index.html
+```
+
+A especificação OpenAPI em JSON estará disponível em:
+
+```text
+http://localhost:8080/v3/api-docs
+```
+
+### Encerrando o ambiente Docker
+
+Para parar os containers sem remover os dados persistidos:
+
+```powershell
+docker compose down
+```
+
+**Importante:** evite utilizar `docker compose down -v` quando desejar preservar os dados do banco. A opção `-v` remove os volumes associados ao projeto e pode apagar os dados persistidos.
 
 ## Checklist de evolução do projeto
 
@@ -521,7 +651,7 @@ A execução depende de o PostgreSQL estar acessível e de as variáveis de ambi
 - [x] Implementar testes automatizados (26 testes, sem dependência do PostgreSQL).
 - [x] Revisar validações dos DTOs e aplicar `@Valid` nos endpoints correspondentes.
 - [x] Configurar documentação OpenAPI/Swagger.
-- [ ] Preparar ambiente com Docker.
+- [x] Preparar ambiente Docker com PostgreSQL 18, Docker Compose, volume persistente e inicialização automática do schema.
 - [ ] Implementar testes de integração com PostgreSQL.
 
 ## Status
@@ -536,4 +666,3 @@ Desenvolvido por Luciano Rodrigues.
 
 - GitHub: [larsilvapx](https://github.com/larsilvapx)
 - Repositório: [DevStock](https://github.com/larsilvapx/devstock)
-
