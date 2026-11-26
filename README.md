@@ -652,7 +652,7 @@ docker compose down
 - [x] Revisar validações dos DTOs e aplicar `@Valid` nos endpoints correspondentes.
 - [x] Configurar documentação OpenAPI/Swagger.
 - [x] Preparar ambiente Docker com PostgreSQL 18, Docker Compose, volume persistente e inicialização automática do schema.
-- [ ] Implementar testes de integração com PostgreSQL.
+- [x] Implementar testes de integração com PostgreSQL.
 
 ## Status
 
