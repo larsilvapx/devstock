@@ -12,31 +12,31 @@ public class Notebook {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "patrimonio")
+    @Column(name = "patrimonio", length = 50)
     private String patrimonio;
 
-    @Column(name = "serial_number")
+    @Column(name = "serial_number", nullable = false, unique = true, length = 100)
     private String serialNumber;
 
-    @Column(name = "marca", nullable = false)
+    @Column(name = "marca", nullable = false, length = 50)
     private String marca;
 
-    @Column(name = "modelo", nullable = false)
+    @Column(name = "modelo", nullable = false, length = 50)
     private String modelo;
 
-    @Column(name = "processador")
+    @Column(name = "processador", nullable = false, length = 50)
     private String processador;
 
-    @Column(name = "memoria_ram")
+    @Column(name = "memoria_ram", nullable = false, length = 50)
     private String memoriaRam;
 
-    @Column(name = "armazenamento")
+    @Column(name = "armazenamento", nullable = false, length = 50)
     private String armazenamento;
 
-    @Column(name = "sistema_operacional")
+    @Column(name = "sistema_operacional", nullable = false, length = 50)
     private String sistemaOperacional;
 
-    @Column(name = "status", nullable = false)
+    @Column(name = "status", nullable = false, length = 30)
     private String status;
 
     @Column(name = "data_ultima_comunicacao")
