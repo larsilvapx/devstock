@@ -1,282 +1,299 @@
-﻿# DevStock — API de Gestão de Ativos de TI
+﻿DevStock --- API de Gestão de Ativos de TI
+API REST desenvolvida com Java e Spring Boot para gerenciar ativos de TI
+e apoiar o processo de onboarding de desenvolvedores.
 
-API REST desenvolvida com Java e Spring Boot para gerenciar ativos de TI e apoiar o processo de onboarding de desenvolvedores.
+O DevStock nasceu como um projeto prático de aprendizado backend,
+inspirado em necessidades reais de controle de ativos de TI. A aplicação
+permite gerenciar notebooks, desenvolvedores, kits de equipamentos,
+processos de onboarding, entregas, devoluções, ocorrências e histórico
+de movimentações.
 
-O projeto tem como objetivo aplicar conceitos de desenvolvimento backend em um cenário próximo ao ambiente corporativo, incluindo persistência de dados, organização em camadas, regras de negócio, relacionamentos entre entidades, tratamento de erros e testes automatizados.
-
-## Objetivo do projeto
-
-Facilitar o controle de notebooks e equipamentos disponibilizados aos desenvolvedores, permitindo gerenciar o estoque de ativos, kits de equipamentos, processos de onboarding, entregas, devoluções, ocorrências e histórico de movimentações.
-
-## Tecnologias utilizadas
-
+Além da implementação da API, o projeto evoluiu para incluir testes
+automatizados, ambiente containerizado e integração do PostgreSQL com
+GitHub Copilot por meio do Model Context Protocol (MCP).
+Objetivos do projeto
+- Aplicar conceitos de desenvolvimento backend em um cenário próximo
+  ao ambiente corporativo.
+- Desenvolver uma API REST organizada em camadas.
+- Implementar regras de negócio e validações.
+- Trabalhar com persistência relacional utilizando PostgreSQL e JPA.
+- Melhorar a qualidade por meio de testes automatizados.
+- Explorar Docker, Testcontainers e integração de ferramentas de
+  desenvolvimento com MCP.
+Tecnologias utilizadas
+Backend
 - Java
 - Spring Boot
 - Spring Data JPA
 - Hibernate
-- PostgreSQL
+- Jakarta Bean Validation
+- Maven
+Banco de dados e infraestrutura
+- PostgreSQL 18
 - Docker
 - Docker Compose
-- Maven
-- Jakarta Bean Validation
+- Testcontainers
+Documentação e testes
 - Springdoc OpenAPI
 - Swagger UI
 - JUnit 5
 - Mockito
 - MockMvc
+Ferramentas e integração com IA
 - Git e GitHub
+- Visual Studio Code
+- GitHub Copilot
+- Model Context Protocol (MCP)
+- PostgreSQL MCP (@microsoft/postgres-mcp)
+- Node.js 24.11.1
+Consulte o pom.xml para verificar as versões exatas das dependências
+Java utilizadas no projeto.
 
-> Consulte o `pom.xml` para verificar as versões exatas das dependências utilizadas no projeto.
-
-## Funcionalidades implementadas
-
-### Gerenciamento de notebooks
-
+Funcionalidades implementadas
+Gerenciamento de notebooks
 - Listagem de notebooks cadastrados.
 - Consulta de notebook por identificador.
-- Cadastro de notebooks.
-- Atualização de informações.
-- Exclusão de notebooks, respeitando as restrições de integridade do banco de dados.
-- Verificação de duplicidade do número de série.
-- Tratamento de conflitos de dados.
-
-### Gerenciamento de desenvolvedores
-
-- Cadastro de desenvolvedores.
-- Listagem de desenvolvedores.
+- Cadastro e atualização de notebooks.
+- Exclusão respeitando as restrições de integridade do banco.
+- Validação de unicidade do número de série.
+- Patrimônio opcional.
+- Controle de status do equipamento.
+Gerenciamento de desenvolvedores
+- Cadastro e listagem de desenvolvedores.
 - Consulta por identificador.
 - Controle de informações cadastrais.
-- Restrição de duplicidade de e-mail e matrícula.
-
-### Gerenciamento de kits
-
+- Validação de duplicidade de e-mail e matrícula.
+Gerenciamento de kits
 - Cadastro e gerenciamento de kits.
 - Associação de itens aos kits.
 - Organização dos equipamentos que compõem cada kit.
 - Utilização dos itens cadastrados na preparação do onboarding.
-
-### Processo de onboarding
-
+Processo de onboarding
 - Criação de onboarding vinculando desenvolvedor e kit.
-- Associação dos itens do kit ao processo de onboarding.
+- Associação dos itens do kit ao processo.
 - Identificação do notebook pelo número de série.
-- Verificação da disponibilidade do notebook antes de associá-lo ao onboarding.
-- Impedimento de criação de um novo onboarding enquanto existir outro em andamento para o mesmo desenvolvedor.
-- Preservação do histórico dos processos de onboarding.
-- Consulta de todos os onboardings cadastrados.
-- Consulta de onboarding por identificador.
+- Verificação da disponibilidade do notebook antes de associá-lo ao
+  onboarding.
+- Impedimento de novo onboarding enquanto existir outro em andamento
+  para o mesmo desenvolvedor.
+- Preservação do histórico de onboardings anteriores.
+- Consulta de todos os onboardings e consulta por identificador.
 - Confirmação da entrega dos equipamentos.
-- Registro automático da data e do responsável pela entrega.
-- Atualização automática do status do notebook para `EM_USO` após a entrega.
+- Registro da data e do responsável pela entrega.
+- Atualização do notebook para EM_USO após a entrega.
 - Confirmação da devolução dos equipamentos.
 - Registro da situação individual dos itens devolvidos.
 - Atualização do status do notebook conforme sua condição física.
 - Encerramento do onboarding após a devolução.
+Regras de devolução
+  Situação do item    Status resultante do notebook
+  BOM_ESTADO        DISPONIVEL
+DANIFICADO        MANUTENCAO
+NAO_APRESENTADO   Permanece EM_USO
 
-### Histórico de movimentações
+Quando um notebook é marcado como NAO_APRESENTADO, o onboarding pode
+ser encerrado, mas o notebook permanece EM_USO e não recebe uma
+movimentação de devolução.
+Histórico de movimentações
+A aplicação registra e consulta movimentações relacionadas aos
+notebooks.
 
-A aplicação possui uma estrutura para registrar e consultar movimentações relacionadas aos notebooks.
+  Tipo           Descrição
+  ENTREGA      Registro da entrega do notebook ao desenvolvedor.
+DEVOLUCAO    Registro da devolução física do notebook.
+OCORRENCIA   Registro de ocorrências relacionadas ao equipamento.
 
-Os tipos de movimentação definidos são:
+Regras implementadas:
+- Entregas e devoluções são registradas automaticamente durante os
+  respectivos processos de onboarding.
+- Ocorrências podem ser registradas independentemente da existência de
+  onboarding.
+- O registro de ocorrência não altera automaticamente o status do
+  notebook.
+- O histórico por notebook é apresentado da movimentação mais recente
+  para a mais antiga.
+Cada movimentação armazena notebook, onboarding associado quando
+aplicável, tipo, data e hora, responsável e observação.
+Arquitetura
+A aplicação utiliza uma organização em camadas para separar
+responsabilidades:
+  Camada                              Responsabilidade
+  Controller                          Receber requisições HTTP e retornar
+respostas da API.
 
-| Tipo | Descrição | Situação |
-|---|---|---|
-| `ENTREGA` | Registro da entrega do notebook ao desenvolvedor. | Implementado |
-| `DEVOLUCAO` | Registro da devolução física do notebook. | Implementado |
-| `OCORRENCIA` | Registro de ocorrências relacionadas ao equipamento. | Implementado |
+  Service                             Centralizar as regras de negócio.
 
-As movimentações de entrega e devolução são registradas automaticamente durante os respectivos processos de onboarding.
+  Repository                          Realizar operações de persistência
+por meio do Spring Data JPA.
 
-As ocorrências podem ser registradas em qualquer notebook, independentemente de existir um onboarding associado. O registro de uma ocorrência não altera automaticamente o status do equipamento.
+  Entity                              Representar as entidades
+persistidas no banco.
 
-**Regra importante:** quando um notebook é marcado como `NAO_APRESENTADO`, o onboarding pode ser encerrado, mas o notebook permanece `EM_USO` e não recebe uma movimentação de devolução.
+  DTO                                 Organizar e validar os dados de
+entrada e saída.
 
-Cada movimentação armazena:
+  Exception                           Organizar exceções específicas e o
+tratamento de erros.
 
-- Notebook relacionado.
-- Onboarding associado, quando aplicável.
-- Tipo de movimentação.
-- Data e hora do evento.
-- Responsável pelo registro.
-- Observações.
-
-A API também disponibiliza consulta do histórico de movimentações por notebook, ordenado da mais recente para a mais antiga.
-
-## Validações dos DTOs
-
-A aplicação utiliza Jakarta Bean Validation para validar os dados recebidos nos endpoints de criação de onboarding, confirmação de entrega, confirmação de devolução e registro de ocorrências.
-
-As validações são executadas nos controllers por meio da anotação `@Valid`, impedindo que requisições inválidas avancem para a camada de serviço.
-
-### Regras implementadas
-
-| DTO | Campo | Validação |
-|---|---|---|
-| `CriarOnboardingRequest` | `desenvolvedorId` | Obrigatório e positivo |
-| `CriarOnboardingRequest` | `kitId` | Obrigatório e positivo |
-| `ConfirmarEntregaRequest` | `responsavel` | Obrigatório, não pode estar em branco e máximo de 150 caracteres |
-| `ConfirmarEntregaRequest` | `observacao` | Opcional, máximo de 500 caracteres |
-| `ConfirmarDevolucaoRequest` | `responsavel` | Obrigatório, não pode estar em branco e máximo de 150 caracteres |
-| `ConfirmarDevolucaoRequest` | `observacao` | Opcional, máximo de 500 caracteres |
-| `ConfirmarDevolucaoRequest` | `itens` | Lista obrigatória e não vazia |
-| `DevolucaoItemRequest` | `onboardingItemId` | Obrigatório e positivo |
-| `DevolucaoItemRequest` | `situacao` | Obrigatória |
-| `DevolucaoItemRequest` | `observacao` | Opcional, máximo de 500 caracteres |
-| `RegistrarOcorrenciaRequest` | `responsavel` | Obrigatório, não pode estar em branco e máximo de 150 caracteres |
-| `RegistrarOcorrenciaRequest` | `observacao` | Obrigatória, não pode estar em branco e máximo de 500 caracteres |
-
-Os itens da lista de devolução também são validados individualmente por meio da validação em cascata com `@Valid`.
-
-Quando os dados recebidos não atendem às regras definidas, a API retorna `400 Bad Request`, com uma resposta padronizada pelo tratamento global de exceções.
-
-## Arquitetura
-
-A aplicação utiliza uma organização em camadas para separar as responsabilidades:
-
-| Camada | Responsabilidade |
-|---|---|
-| Controller | Receber requisições HTTP e retornar respostas da API. |
-| Service | Centralizar as regras de negócio. |
-| Repository | Realizar operações de persistência por meio do Spring Data JPA. |
-| Entity | Representar as entidades persistidas no banco de dados. |
-| DTO | Organizar e validar os dados de entrada e saída da API. |
-| Exception | Organizar exceções específicas e o tratamento de erros. |
-| Enum | Padronizar valores utilizados nas regras de negócio. |
-
-Essa separação facilita a manutenção, a evolução das funcionalidades e a realização de testes.
-
-## Banco de dados
-
-O PostgreSQL é utilizado para armazenar as informações da aplicação.
-
-O modelo de dados contempla entidades relacionadas à gestão de ativos de TI:
-
-- Desenvolvedor.
-- Notebook.
-- Kit.
-- KitItem.
-- Onboarding.
-- OnboardingItem.
-- Movimentacao.
-
-### Relacionamentos principais
-
-- Um desenvolvedor pode possuir vários registros de onboarding ao longo do tempo.
+  Enum                                Padronizar valores utilizados nas
+regras de negócio.
+Config                              Centralizar configurações da
+aplicação.
+Essa separação facilita a manutenção, a evolução das funcionalidades e a
+realização de testes.
+Banco de dados
+O PostgreSQL é utilizado para armazenar as informações da aplicação. O
+modelo contempla as seguintes entidades:
+- desenvolvedor
+- notebook
+- kit
+- kit_item
+- onboarding
+- onboarding_item
+- movimentacao
+Relacionamentos principais
+- Um desenvolvedor pode possuir vários registros de onboarding ao
+  longo do tempo.
 - Um kit pode conter diversos itens.
 - Um onboarding está associado a um desenvolvedor e a um kit.
-- Um onboarding possui seus próprios itens, preservando as informações do processo.
+- Um onboarding possui seus próprios itens, preservando as informações
+  do processo.
 - Um item de onboarding pode estar associado a um notebook.
-- Uma movimentação está vinculada a um notebook e pode estar associada a um onboarding.
+- Uma movimentação está vinculada a um notebook e pode estar associada
+  a um onboarding.
+Ponto de atenção técnico: durante a inspeção do schema por meio do
+PostgreSQL MCP, foi observada uma divergência entre o relacionamento
+declarado na entidade JPA e as chaves estrangeiras encontradas no
+banco: não foi identificada uma FK de movimentacao.onboarding_id
+para onboarding. Essa divergência permanece como item de
+investigação e não deve ser considerada corrigida.
 
-## Endpoints
+Endpoints
+A API disponibiliza endpoints REST para gerenciamento de notebooks,
+desenvolvedores, kits, onboardings e movimentações.
+Notebooks
+Endpoint-base: /api/notebooks
 
-A API disponibiliza endpoints REST para gerenciamento de notebooks, desenvolvedores, kits, processos de onboarding e movimentações dos equipamentos.
+  Método   Endpoint                Descrição               Sucesso
+  GET      /api/notebooks        Lista notebooks         200 OK
+GET      /api/notebooks/{id}   Busca notebook por ID   200 OK
+POST     /api/notebooks        Cadastra notebook       201 Created
+PUT      /api/notebooks/{id}   Atualiza notebook       200 OK
+DELETE   /api/notebooks/{id}   Exclui notebook         204 No Content
+Desenvolvedores
+Endpoint-base: /api/desenvolvedores
+  Método            Endpoint                      Descrição         Sucesso
+  GET               /api/desenvolvedores        Lista             200 OK
+desenvolvedores   
 
-### API de Notebooks
+  GET               /api/desenvolvedores/{id}   Busca             200 OK
+desenvolvedor por
+ID                
+POST              /api/desenvolvedores        Cadastra          200 OK
+desenvolvedor
+Kits
+Endpoint-base: /api/kits
 
-**Endpoint-base:** `/api/notebooks`
+  Método   Endpoint           Descrição          Sucesso
+  GET      /api/kits        Lista kits         200 OK
+GET      /api/kits/{id}   Busca kit por ID   200 OK
+POST     /api/kits        Cadastra kit       201 Created
+PUT      /api/kits/{id}   Atualiza kit       200 OK
+Onboarding
+Endpoint-base: /api/onboardings
+  Método            Endpoint                                      Descrição         Sucesso
+  GET               /api/onboardings                            Lista onboardings 200 OK
 
-| Método | Endpoint | Descrição | Resposta de sucesso |
-|---|---|---|---|
-| GET | `/api/notebooks` | Lista todos os notebooks | `200 OK` |
-| GET | `/api/notebooks/{id}` | Busca notebook pelo ID | `200 OK` |
-| POST | `/api/notebooks` | Cadastra um notebook | `201 Created` |
-| PUT | `/api/notebooks/{id}` | Atualiza um notebook | `200 OK` |
-| DELETE | `/api/notebooks/{id}` | Exclui um notebook | `204 No Content` |
+  GET               /api/onboardings/{id}                       Busca onboarding  200 OK
+por ID            
 
-### API de Desenvolvedores
+  POST              /api/onboardings                            Cria onboarding   201 Created
 
-**Endpoint-base:** `/api/desenvolvedores`
+  PUT               /api/onboardings/{id}/confirmar-entrega     Confirma entrega  200 OK
+dos equipamentos  
+PUT               /api/onboardings/{id}/confirmar-devolucao   Confirma          200 OK
+devolução dos
+equipamentos
+O endpoint de criação retorna o recurso criado no corpo da resposta e
+informa sua localização no cabeçalho Location.
+Movimentações
+Endpoint-base: /api/notebooks/{notebookId}
+  Método            Endpoint                                      Descrição         Sucesso
+  POST              /api/notebooks/{notebookId}/ocorrencias     Registra          201 Created
+ocorrência do
+notebook          
+GET               /api/notebooks/{notebookId}/movimentacoes   Consulta          200 OK
+histórico do
+notebook
+Validações dos DTOs
+A aplicação utiliza Jakarta Bean Validation e a anotação @Valid nos
+endpoints correspondentes.
+  DTO                            Campo                   Regra
+  CriarOnboardingRequest       desenvolvedorId       Obrigatório e positivo
 
-| Método | Endpoint | Descrição | Resposta de sucesso |
-|---|---|---|---|
-| GET | `/api/desenvolvedores` | Lista todos os desenvolvedores | `200 OK` |
-| GET | `/api/desenvolvedores/{id}` | Busca desenvolvedor por ID | `200 OK` |
-| POST | `/api/desenvolvedores` | Cadastra um desenvolvedor | `200 OK` |
+  CriarOnboardingRequest       kitId                 Obrigatório e positivo
 
-### API de Kits
+  ConfirmarEntregaRequest      responsavel           Obrigatório, não pode
+estar em branco e
+máximo de 150
+caracteres
 
-**Endpoint-base:** `/api/kits`
+  ConfirmarEntregaRequest      observacao            Opcional, máximo de 500
+caracteres
 
-| Método | Endpoint | Descrição | Resposta de sucesso |
-|---|---|---|---|
-| GET | `/api/kits` | Lista todos os kits | `200 OK` |
-| GET | `/api/kits/{id}` | Busca kit por ID | `200 OK` |
-| POST | `/api/kits` | Cadastra um kit | `201 Created` |
-| PUT | `/api/kits/{id}` | Atualiza um kit | `200 OK` |
+  ConfirmarDevolucaoRequest    responsavel           Obrigatório, não pode
+estar em branco e
+máximo de 150
+caracteres
 
-### API de Onboarding
+  ConfirmarDevolucaoRequest    observacao            Opcional, máximo de 500
+caracteres
 
-**Endpoint-base:** `/api/onboardings`
+  ConfirmarDevolucaoRequest    itens                 Lista obrigatória e não
+vazia
 
-| Método | Endpoint | Descrição | Resposta de sucesso |
-|---|---|---|---|
-| GET | `/api/onboardings` | Lista todos os onboardings | `200 OK` |
-| GET | `/api/onboardings/{id}` | Busca onboarding por identificador | `200 OK` |
-| POST | `/api/onboardings` | Cria um onboarding para um desenvolvedor utilizando um kit | `201 Created` |
-| PUT | `/api/onboardings/{id}/confirmar-entrega` | Confirma a entrega dos equipamentos | `200 OK` |
-| PUT | `/api/onboardings/{id}/confirmar-devolucao` | Confirma a devolução dos equipamentos | `200 OK` |
+  DevolucaoItemRequest         onboardingItemId      Obrigatório e positivo
 
-O endpoint de criação retorna o recurso criado no corpo da resposta e informa sua localização no cabeçalho `Location`.
+  DevolucaoItemRequest         situacao              Obrigatória
 
-### API de Movimentações
+  DevolucaoItemRequest         observacao            Opcional, máximo de 500
+caracteres
 
-**Endpoint-base:** `/api/notebooks/{notebookId}`
+  RegistrarOcorrenciaRequest   responsavel           Obrigatório, não pode
+estar em branco e
+máximo de 150
+caracteres
+RegistrarOcorrenciaRequest   observacao            Obrigatória, não pode
+estar em branco e
+máximo de 500
+caracteres
+Os itens da lista de devolução também são validados individualmente por
+validação em cascata. Requisições inválidas retornam 400 Bad Request,
+com resposta padronizada pelo tratamento global de exceções.
+Documentação da API --- OpenAPI / Swagger
+O projeto utiliza Springdoc OpenAPI para gerar a documentação dos
+endpoints REST.
 
-| Método | Endpoint | Descrição | Resposta de sucesso |
-|---|---|---|---|
-| POST | `/api/notebooks/{notebookId}/ocorrencias` | Registra uma ocorrência relacionada ao notebook | `201 Created` |
-| GET | `/api/notebooks/{notebookId}/movimentacoes` | Consulta o histórico de movimentações do notebook | `200 OK` |
+Com a aplicação em execução, os recursos ficam disponíveis em:
 
-## Documentação da API — OpenAPI / Swagger
+  Recurso                      Endereço
+  Swagger UI                   http://localhost:8080/swagger-ui/index.html
+Especificação OpenAPI JSON   http://localhost:8080/v3/api-docs
 
-O projeto utiliza Springdoc OpenAPI para gerar automaticamente a documentação dos endpoints REST, seguindo a especificação OpenAPI.
+A interface permite visualizar endpoints, parâmetros, modelos de
+requisição e resposta e executar chamadas diretamente pela documentação.
+Captura de tela
+Confirme se o arquivo abaixo existe no repositório. Ajuste o caminho
+caso a pasta utilizada seja docs/imagens em vez de docs/images.
 
-A documentação permite visualizar os recursos disponíveis, consultar os métodos HTTP, verificar os parâmetros e modelos de requisição e resposta, além de executar chamadas diretamente pela interface Swagger UI.
-
-### Acessos
-
-| Recurso | Endereço |
-|---|---|
-| Swagger UI | `http://localhost:8080/swagger-ui/index.html` |
-| Especificação OpenAPI em JSON | `http://localhost:8080/v3/api-docs` |
-
-### Recursos documentados
-
-A documentação contempla os seguintes grupos de operações:
-
-- Notebooks: cadastro, consulta, atualização e exclusão.
-- Desenvolvedores: cadastro e consultas.
-- Kits: cadastro, consulta e atualização.
-- Onboardings: criação, consulta, confirmação de entrega e devolução.
-- Movimentações: registro de ocorrências e consulta do histórico de notebooks.
-
-Os endpoints possuem descrições e respostas HTTP documentadas, incluindo os principais cenários de sucesso, validação, recurso não encontrado, conflito e erro interno do servidor.
-
-A interface Swagger UI fica disponível quando a aplicação está em execução e o banco de dados está acessível.
-
-### Visualização do Swagger UI
-
-A imagem abaixo apresenta a interface de documentação da API DevStock, com a identificação da versão e os endpoints de onboarding.
-
-![Swagger UI da API DevStock](docs/imagens/swagger-ui.png)
-
-## Exemplos de requisições
-
-### Criar onboarding
-
-`POST /api/onboardings`
-
-```json
+Exemplos de requisições
+Criar onboarding
+POST /api/onboardings
 {
   "desenvolvedorId": 1,
   "kitId": 1
 }
-```
-
-Exemplo de resposta:
-
-```json
+Exemplo ilustrativo de resposta:
 {
   "id": 1,
   "desenvolvedorId": 1,
@@ -284,385 +301,254 @@ Exemplo de resposta:
   "status": "EM_ANDAMENTO",
   "dataCriacao": "2026-11-10T16:20:11"
 }
-```
-
-### Confirmar entrega
-
-`PUT /api/onboardings/2/confirmar-entrega`
-
-```json
+Confirmar entrega
+PUT /api/onboardings/2/confirmar-entrega
 {
-  "responsavel": "Luciano Rodrigues",
+  "responsavel": "Responsável pela entrega",
   "observacao": "Entrega do kit realizada e equipamentos conferidos."
 }
-```
+A confirmação registra uma movimentação ENTREGA e atualiza o status do
+notebook para EM_USO. Uma nova tentativa de confirmar a mesma entrega
+é impedida pela regra de negócio, retornando 409 Conflict.
+Confirmar devolução
+PUT /api/onboardings/3/confirmar-devolucao
 
-Exemplo de resposta:
-
-```json
+O processo registra o responsável, a data da operação e a situação
+individual dos itens. O status do notebook é atualizado conforme as
+regras de devolução descritas anteriormente.
+Registrar ocorrência
+POST /api/notebooks/{notebookId}/ocorrencias
 {
-  "id": 2,
-  "status": "EM_ANDAMENTO",
-  "dataEntrega": "2026-11-10T17:54:01",
-  "responsavelEntrega": "Luciano Rodrigues"
-}
-```
-
-A confirmação da entrega também registra automaticamente uma movimentação do tipo `ENTREGA`, vinculada ao notebook e ao onboarding correspondente.
-
-Uma nova tentativa de confirmar a mesma entrega é impedida pela regra de negócio, retornando `409 Conflict`.
-
-### Confirmar devolução
-
-`PUT /api/onboardings/3/confirmar-devolucao`
-
-O processo de devolução registra o responsável, a data da operação e a situação individual dos equipamentos.
-
-As regras de atualização do notebook são:
-
-| Situação do item | Status resultante do notebook |
-|---|---|
-| `BOM_ESTADO` | `DISPONIVEL` |
-| `DANIFICADO` | `MANUTENCAO` |
-| `NAO_APRESENTADO` | Permanece `EM_USO` |
-
-A devolução física dos equipamentos também gera movimentações do tipo `DEVOLUCAO`. Para itens não apresentados, não é registrada movimentação de devolução.
-
-### Registrar ocorrência
-
-`POST /api/notebooks/13/ocorrencias`
-
-```json
-{
-  "responsavel": "Luciano Rodrigues",
+  "responsavel": "Responsável pelo registro",
   "observacao": "Notebook apresentou falha na inicialização do sistema operacional."
 }
-```
+O registro de ocorrência não exige vínculo com onboarding e não altera
+automaticamente o status do notebook.
+Consultar histórico
+GET /api/notebooks/{notebookId}/movimentacoes
 
-Exemplo de resposta:
+A API retorna as movimentações do notebook em ordem decrescente de data
+e hora. Quando o notebook existe, mas ainda não possui movimentações,
+retorna uma lista vazia ([]). Para notebook inexistente, retorna
+404 Not Found.
+Tratamento de erros
+A aplicação possui tratamento global de exceções para padronizar as
+respostas HTTP.
+  Código HTTP                         Significado
+  400 Bad Request                   Requisição malformada, validação ou
+parâmetro inválido
 
-```json
-{
-  "id": 8,
-  "notebookId": 13,
-  "tipo": "OCORRENCIA",
-  "dataHora": "2026-11-14T12:37:13.241615",
-  "responsavel": "Luciano Rodrigues",
-  "observacao": "Notebook apresentou falha na inicialização do sistema operacional."
-}
-```
+  404 Not Found                     Recurso não encontrado
 
-O registro de ocorrência não exige vínculo com um onboarding e não altera automaticamente o status do notebook.
+  409 Conflict                      Conflito de cadastro ou violação de
+regra de negócio
+500 Internal Server Error         Erro inesperado no servidor
+O tratamento contempla recursos não encontrados, conflitos de cadastro,
+violações de integridade, erros de conversão de parâmetros, falhas de
+validação e erros inesperados. As respostas seguem uma estrutura
+padronizada com os campos erro e mensagem.
+Testes automatizados
+O projeto utiliza JUnit 5, Mockito, MockMvc e Testcontainers para
+validar regras de negócio, endpoints HTTP, tratamento de erros e
+integração com PostgreSQL.
 
-O responsável e a descrição da ocorrência são obrigatórios.
-
-### Consultar histórico de movimentações
-
-`GET /api/notebooks/13/movimentacoes`
-
-Exemplo de resposta:
-
-```json
-[
-  {
-    "id": 8,
-    "notebookId": 13,
-    "onboardId": null,
-    "tipo": "OCORRENCIA",
-    "dataHora": "2026-11-14T12:37:13.241615",
-    "responsavel": "Luciano Rodrigues",
-    "observacao": "Notebook apresentou falha na inicialização do sistema operacional."
-  },
-  {
-    "id": 5,
-    "notebookId": 13,
-    "onboardId": 4,
-    "tipo": "ENTREGA",
-    "dataHora": "2026-11-12T15:38:07.151293",
-    "responsavel": "Luciano Rodrigues",
-    "observacao": "Entrega do kit de teste para validar devolução de notebook não apresentado."
-  }
-]
-```
-
-O histórico apresenta as movimentações em ordem decrescente de data e hora.
-
-Quando o notebook existe, mas ainda não possui movimentações, a API retorna uma lista vazia (`[]`). Para um notebook inexistente, retorna `404 Not Found`.
-
-## Tratamento de erros
-
-A aplicação possui tratamento global de exceções para padronizar erros e respostas da API.
-
-| Código HTTP | Significado |
-|---|---|
-| `400 Bad Request` | Requisição malformada, validação ou parâmetro inválido |
-| `404 Not Found` | Recurso não encontrado |
-| `409 Conflict` | Conflito de cadastro ou violação de regra de negócio |
-| `500 Internal Server Error` | Erro inesperado no servidor |
-
-O tratamento global contempla exceções de recursos não encontrados, conflitos de cadastro, violações de integridade, erros de conversão de parâmetros, falhas de validação e erros inesperados.
-
-As respostas de erro seguem uma estrutura padronizada com os campos `erro` e `mensagem`.
-
-## Testes automatizados
-
-O projeto possui testes automatizados utilizando JUnit 5, Mockito e MockMvc.
-
-A suíte atual contempla **26 testes automatizados**, distribuídos da seguinte forma:
-
-| Classe de teste | Quantidade | Cobertura |
-|---|---:|---|
-| `NotebookServiceTest` | 9 | Regras de negócio do serviço de notebooks |
-| `NotebookControllerTest` | 6 | Endpoints HTTP do controller de notebooks |
-| `GlobalExceptionHandlerTest` | 6 | Tratamento global de exceções |
-| `OnboardControllerTest` | 3 | Validações das requisições de onboarding, entrega e devolução |
-| `MovimentacaoControllerTest` | 2 | Validações das requisições de registro de ocorrências |
-| **Total** | **26** | |
-
-Os testes de serviço utilizam mocks para isolar as regras de negócio.
-
-Os testes dos controllers utilizam MockMvc para simular requisições HTTP sem iniciar um servidor externo. Também verificam se requisições inválidas são rejeitadas antes de chegar à camada de serviço.
-
-Os testes do tratamento de erros verificam as respostas produzidas pelo handler global.
-
-**Resultado da última execução da suíte:**
-
-- 26 testes executados.
+A suíte registrada na última validação contempla 37 testes
+automatizados, incluindo 11 testes de integração com PostgreSQL por
+meio do Testcontainers.
+Cobertura
+- Testes unitários das regras de negócio.
+- Testes dos controllers com MockMvc.
+- Testes do tratamento global de exceções.
+- Testes de integração com PostgreSQL em ambiente containerizado.
+Resultado da última execução registrada
+- 37 testes executados.
 - 0 falhas.
 - 0 erros.
-- 0 testes ignorados.
-- `BUILD SUCCESS`.
+- BUILD SUCCESS.
+O resultado acima representa a última execução registrada no histórico
+do projeto. Execute novamente a suíte após alterações para confirmar o
+estado atual.
 
-**Importante:** a suíte atual não depende de uma conexão com PostgreSQL. Os testes não substituem testes de integração com o banco de dados, que poderão ser adicionados em uma etapa futura.
-
-### Executando os testes
-
-Na pasta raiz do projeto, execute:
-
-```powershell
+Executando os testes
+No Windows PowerShell, na raiz do projeto:
 .\mvnw.cmd clean test
-```
+Os testes de integração que utilizam Testcontainers dependem de Docker
+disponível durante a execução.
+Ambiente Docker
+O projeto utiliza Docker Compose para facilitar a execução do PostgreSQL
+em ambiente local.
 
-Para uma execução bem-sucedida, o resultado esperado é:
-
-```text
-Tests run: 26, Failures: 0, Errors: 0, Skipped: 0
-
-BUILD SUCCESS
-```
-
-## Configuração do ambiente
-
-### Pré-requisitos
-
-- JDK compatível com a versão configurada no projeto.
-- Git.
-- Docker Desktop com Docker Compose, para execução do banco de dados em container.
-
-O Maven Wrapper está incluído no repositório para facilitar a execução dos comandos Maven, sem necessidade de instalar o Maven separadamente.
-
-O PostgreSQL pode ser executado localmente ou por meio do Docker Compose. As instruções abaixo utilizam o Docker.
-
-### Configuração do Docker
-
-O projeto utiliza Docker Compose para disponibilizar o PostgreSQL 18 em um container.
-
-O arquivo `docker-compose.yml` define o serviço do banco de dados, a porta de acesso, o volume persistente e a verificação de saúde do container.
-
-O diretório `docker/init/` contém o script SQL responsável pela criação inicial da estrutura do banco de dados:
-
-```text
-docker/
-└── init/
-    └── 01-schema.sql
-```
-
-Para que o PostgreSQL execute automaticamente esse script na primeira inicialização de um banco vazio, o serviço `db` do `docker-compose.yml` deve possuir o seguinte mapeamento de volume:
-
-```yaml
-volumes:
-  - devstock_postgres_data_v18:/var/lib/postgresql
-  - ./docker/init:/docker-entrypoint-initdb.d:ro
-```
-
-O volume de dados mantém a persistência do banco entre reinicializações do container.
-
-**Atenção:** os scripts de `/docker-entrypoint-initdb.d` são executados somente quando o diretório de dados do PostgreSQL é inicializado pela primeira vez. Se o volume já contém um banco criado, adicionar ou alterar um script nessa pasta não executa novamente sua inicialização.
-
-### Configuração das variáveis de ambiente
-
-Na raiz do projeto, existe o arquivo `.env.example`, que serve como modelo para configurar as credenciais do PostgreSQL.
-
-Crie seu arquivo `.env` a partir do exemplo:
-
-```powershell
-Copy-Item .\.env.example .\.env
-```
-
-Abra o arquivo `.env` e configure os valores necessários, principalmente a senha do banco de dados.
-
-Exemplo de estrutura:
-
-```dotenv
-POSTGRES_DB=devstock
-POSTGRES_USER=postgres
-POSTGRES_PASSWORD=sua_senha_local
-```
-
-O arquivo `.env` contém informações locais e não deve ser versionado. O `.gitignore` está configurado para ignorá-lo e permitir o versionamento do `.env.example`.
-
-**Nunca publique senhas ou credenciais reais no repositório.**
-
-### Inicializando o PostgreSQL com Docker Compose
-
-Na pasta raiz do projeto, execute:
-
-```powershell
-docker compose config --quiet
-```
-
-Esse comando valida a configuração do Docker Compose.
-
-Em seguida, inicie o banco de dados:
-
-```powershell
+A configuração utiliza PostgreSQL 18, com a porta do host 5433 mapeada
+para a porta 5432 do container.
+Subir o banco de dados
+Com Docker Desktop em execução, na raiz do projeto:
 docker compose up -d db
-```
-
-Verifique o estado do container:
-
-```powershell
+Verificar o estado dos serviços:
 docker compose ps
-```
+O container do banco deve apresentar estado saudável (healthy) antes
+de iniciar a aplicação.
+Conexão local
+  Propriedade     Valor
+  Host            localhost ou 127.0.0.1
+Porta no host   5433
+Banco           devstock
+Container       devstock-db
+Imagem          postgres:18
 
-Aguarde até que o serviço apresente o estado `healthy`.
+Os usuários e senhas devem ser definidos por variáveis de ambiente no
+arquivo .env, criado localmente a partir do modelo disponibilizado no
+projeto, quando aplicável.
 
-Para conferir a versão do PostgreSQL:
+Atenção: não versione o arquivo .env nem publique credenciais
+reais. Verifique o .gitignore antes de adicionar arquivos de
+configuração.
+Integração com IA --- GitHub Copilot e PostgreSQL MCP
+Como parte da evolução do projeto, foi configurada a integração do
+PostgreSQL com o GitHub Copilot por meio do Model Context Protocol
+(MCP).
 
-```powershell
-docker compose exec db psql -U postgres -d devstock -c "SELECT version();"
-```
+O objetivo é permitir que o Copilot consulte o contexto real do banco de
+dados durante atividades de análise, investigação e desenvolvimento,
+reduzindo a dependência de descrições manuais do schema.
+Tecnologias utilizadas
+- GitHub Copilot.
+- Visual Studio Code.
+- PostgreSQL MCP (@microsoft/postgres-mcp).
+- PostgreSQL 18.7.
+- Node.js 24.11.1.
+Configuração
+O servidor MCP está configurado no workspace do VS Code por meio do
+arquivo:
 
-Para consultar as tabelas criadas:
+.vscode/mcp.json
 
-```powershell
-docker compose exec db psql -U postgres -d devstock -c "\dt"
-```
+O perfil de conexão utilizado é:
 
-A estrutura inicial do banco contempla as tabelas:
+  Propriedade      Configuração
+  Perfil           devstock
+Host             127.0.0.1
+Porta            5433
+Banco            devstock
+Usuário          devstock_mcp_ro
+Modo de acesso   Somente leitura (ro)
 
-- `desenvolvedor`
-- `kit`
-- `kit_item`
-- `movimentacao`
-- `notebook`
-- `onboarding`
-- `onboarding_item`
+As credenciais são armazenadas pelo mecanismo oficial de gerenciamento
+de credenciais do PostgreSQL MCP, fora do repositório e sem senha em
+texto no arquivo de configuração versionado.
+Segurança e permissões
+Foi criada uma role específica no PostgreSQL para a integração, com
+privilégios limitados.
 
-### Configurando a conexão da aplicação com o PostgreSQL Docker
+Permissões efetivas verificadas na tabela public.notebook:
 
-O PostgreSQL disponibilizado pelo Docker Compose utiliza a porta `5433` no computador local, mapeada para a porta `5432` do container.
+  Privilégio           Resultado
+  SELECT             Permitido
+INSERT             Não permitido
+UPDATE             Não permitido
+DELETE             Não permitido
+CREATE no schema   Não permitido
+USAGE no schema    Permitido
 
-No PowerShell, configure as variáveis de ambiente para a sessão atual:
+O perfil MCP utiliza o modo ro, e as permissões concedidas à role
+PostgreSQL restringem as operações sobre os objetos do banco.
 
-```powershell
-$env:DB_URL = "jdbc:postgresql://localhost:5433/devstock"
+O servidor pode anunciar ferramentas de modificação em seu catálogo; por
+isso, a segurança não deve ser inferida apenas pela lista de
+ferramentas. O controle de acesso do banco é uma camada essencial de
+proteção.
+Validação realizada
+A integração foi validada por chamadas reais do GitHub Copilot às
+ferramentas PostgreSQL MCP.
 
-$env:DB_USERNAME = (Get-Content .\.env | Where-Object { $_ -match '^POSTGRES_USER=' }) -replace '^POSTGRES_USER=', ''
-
-$env:DB_PASSWORD = (Get-Content .\.env | Where-Object { $_ -match '^POSTGRES_PASSWORD=' }) -replace '^POSTGRES_PASSWORD=', ''
-```
-
-Essas variáveis permitem que a aplicação Spring Boot se conecte ao PostgreSQL executado no container.
-
-As variáveis são configuradas apenas na sessão atual do PowerShell. Ao abrir outro terminal, será necessário configurá-las novamente.
-
-### Executando a aplicação no Windows
-
-Com o PostgreSQL em execução e as variáveis de ambiente configuradas, acesse a pasta raiz do projeto e execute:
-
-```powershell
-.\mvnw.cmd clean compile
-```
-
-Se a compilação terminar com sucesso, inicie a aplicação:
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
-
-A API estará disponível em:
-
-```text
-http://localhost:8080
-```
-
-A documentação Swagger UI estará disponível em:
-
-```text
-http://localhost:8080/swagger-ui/index.html
-```
-
-A especificação OpenAPI em JSON estará disponível em:
-
-```text
-http://localhost:8080/v3/api-docs
-```
-
-### Encerrando o ambiente Docker
-
-Para parar os containers sem remover os dados persistidos:
-
-```powershell
-docker compose down
-```
-
-**Importante:** evite utilizar `docker compose down -v` quando desejar preservar os dados do banco. A opção `-v` remove os volumes associados ao projeto e pode apagar os dados persistidos.
-
-## Checklist de evolução do projeto
-
-### Gestão de notebooks
-
+Foram confirmados:
+- Conexão com o banco devstock.
+- Identificação do usuário devstock_mcp_ro e do schema public.
+- Detecção do PostgreSQL 18.7.
+- Consulta às sete tabelas do projeto.
+- Inspeção dos relacionamentos e chaves estrangeiras disponíveis.
+- Execução de consultas SQL de leitura.
+- Verificação dos privilégios da role de integração.
+Proteção do repositório
+- O diretório .vscode/ está ignorado pelo Git neste workspace.
+- O perfil de conexão fica fora do repositório, em
+  ~/.postgres-mcp/connections.yaml.
+- A senha não é armazenada em texto no README ou no arquivo de
+  configuração do workspace.
+- Nenhuma credencial real deve ser adicionada ao controle de versão.
+Resultado: integração PostgreSQL MCP funcional para consultas e
+inspeção do banco pelo GitHub Copilot. Não foram realizadas alterações
+no código Java, nas migrations ou nos dados do DevStock durante a
+validação descrita.
+Checklist de evolução do projeto
+Gestão de ativos
 - [x] Implementar CRUD de notebooks.
+- [x] Implementar cadastro e consulta de desenvolvedores.
+- [x] Implementar gerenciamento de kits e itens.
 - [x] Implementar validações de cadastro e tratamento de erros.
-
-### Processo de onboarding
-
+Processo de onboarding
 - [x] Implementar criação de onboarding.
-- [x] Validar disponibilidade dos equipamentos antes da entrega.
-- [x] Implementar confirmação de entrega dos equipamentos.
-- [x] Registrar automaticamente a movimentação `ENTREGA`.
-- [x] Implementar processo de devolução dos equipamentos.
-  - [x] Registrar responsável e data da devolução.
-  - [x] Registrar a situação individual dos itens.
-  - [x] Retornar notebook em bom estado para `DISPONIVEL`.
-  - [x] Alterar notebook danificado para `MANUTENCAO`.
-  - [x] Registrar item não apresentado sem alterar seu status `EM_USO`.
-  - [x] Encerrar onboarding após a devolução.
-  - [x] Finalizar validações e testes dos cenários de devolução.
-- [x] Registrar automaticamente a movimentação `DEVOLUCAO` e validar os cenários implementados.
-
-### Próximas funcionalidades
-
+- [x] Validar disponibilidade dos equipamentos antes da associação.
+- [x] Impedir onboardings simultâneos em andamento para o mesmo
+  desenvolvedor.
+- [x] Implementar confirmação de entrega.
+- [x] Registrar automaticamente a movimentação ENTREGA.
+- [x] Implementar processo de devolução.
+- [x] Registrar responsável e data da devolução.
+- [x] Registrar a situação individual dos itens.
+- [x] Retornar notebook em bom estado para DISPONIVEL.
+- [x] Alterar notebook danificado para MANUTENCAO.
+- [x] Preservar o status EM_USO para item não apresentado.
+- [x] Encerrar onboarding após a devolução.
+- [x] Registrar movimentação DEVOLUCAO quando aplicável.
+Movimentações
 - [x] Implementar registro de ocorrências.
-- [x] Criar endpoint de histórico de movimentações por notebook.
-- [x] Ampliar a documentação da API com exemplos de requisições.
-- [x] Revisar e ampliar o tratamento de erros.
-- [x] Implementar testes automatizados (26 testes, sem dependência do PostgreSQL).
-- [x] Revisar validações dos DTOs e aplicar `@Valid` nos endpoints correspondentes.
-- [x] Configurar documentação OpenAPI/Swagger.
-- [x] Preparar ambiente Docker com PostgreSQL 18, Docker Compose, volume persistente e inicialização automática do schema.
-- [x] Implementar testes de integração com PostgreSQL.
+- [x] Permitir ocorrência sem onboarding associado.
+- [x] Preservar o status do notebook ao registrar ocorrência.
+- [x] Implementar histórico de movimentações por notebook.
+Qualidade e documentação
+- [x] Implementar tratamento global de exceções.
+- [x] Revisar validações dos DTOs e aplicar @Valid.
+- [x] Documentar a API com OpenAPI/Swagger.
+- [x] Adicionar exemplos de requisições ao README.
+- [x] Implementar testes automatizados.
+- [x] Implementar testes de integração com PostgreSQL utilizando
+  Testcontainers.
+Infraestrutura e integração
+- [x] Preparar ambiente com Docker Compose.
+- [x] Configurar PostgreSQL 18 em container.
+- [x] Configurar PostgreSQL MCP no VS Code.
+- [x] Criar perfil devstock com acesso somente leitura.
+- [x] Integrar PostgreSQL MCP ao GitHub Copilot.
+- [x] Validar consultas SQL e inspeção do schema por meio do Copilot.
+- [ ] Investigar divergência entre o relacionamento JPA e a FK
+  movimentacao.onboarding_id.
+- [ ] Criar agente especializado do GitHub Copilot para o DevStock.
+- [ ] Consolidar instruções permanentes do projeto em
+  .github/copilot-instructions.md.
+Próximos passos
+- Criar um agente especializado do GitHub Copilot com o contexto
+  arquitetural e as regras de negócio do DevStock.
+- Consolidar instruções permanentes para orientar futuras alterações.
+- Investigar a divergência identificada entre o mapeamento JPA e o
+  schema PostgreSQL.
+- Continuar evoluindo a cobertura de testes e a documentação conforme
+  novas funcionalidades forem implementadas.
+Status
+Projeto em evolução contínua.
 
-## Status
+A primeira fase funcional do DevStock contempla o gerenciamento de
+notebooks, desenvolvedores, kits, onboarding, entregas, devoluções,
+ocorrências e histórico de movimentações.
 
-**Em desenvolvimento.**
+O projeto também conta com documentação OpenAPI/Swagger, ambiente
+PostgreSQL em Docker, testes automatizados e integração PostgreSQL MCP
+com GitHub Copilot.
 
-O DevStock é um projeto prático de aprendizado e portfólio, com evolução incremental das funcionalidades e aplicação de conceitos de desenvolvimento backend com Java e Spring Boot.
-
-## Autor
-
+Além da implementação backend, o DevStock é utilizado como ambiente
+prático de aprendizado sobre arquitetura de software, qualidade de
+código, infraestrutura, integração de ferramentas e utilização de
+inteligência artificial como apoio ao desenvolvimento.
+Autor
 Desenvolvido por Luciano Rodrigues.
-
-- GitHub: [larsilvapx](https://github.com/larsilvapx)
-- Repositório: [DevStock](https://github.com/larsilvapx/devstock)
+- GitHub: larsilvapx
+- Repositório: DevStock
